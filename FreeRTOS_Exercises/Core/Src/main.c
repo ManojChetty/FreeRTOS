@@ -21,9 +21,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include "FreeRTOS.h"
-#include "task.h"
-#include "stdio.h"
+
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -37,6 +35,7 @@
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
+
 /* USER CODE BEGIN PM */
 
 /* USER CODE END PM */
@@ -51,9 +50,6 @@
 void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
 /* USER CODE BEGIN PFP */
-
-static void task1_handler(void* parameters);
-static void task2_handler(void* parameters);
 
 /* USER CODE END PFP */
 
@@ -70,11 +66,6 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-
-	TaskHandle_t task1_handle;
-	TaskHandle_t task2_handle;
-
-	BaseType_t status;
 
   /* USER CODE END 1 */
 
@@ -98,25 +89,19 @@ int main(void)
   MX_GPIO_Init();
   /* USER CODE BEGIN 2 */
 
-  status = xTaskCreate(task1_handler ,"Task-1", 200 , "Hello from Task1" , 2 , &task1_handle);
-
-  configASSERT(status == pdPASS); //Code traps in infinite loop is status is not equal to pdPASS, So that we will get to know something went wrong in task creation
-
-  status = xTaskCreate(task2_handler ,"Task-2", 200 , "Hello from Task2" , 2 , &task2_handle);
-
-  configASSERT(status == pdPASS); //Code traps in infinite loop is status is not equal to pdPASS, So that we will get to know something went wrong in task creation
-
-  //Start the FreeRTOS Scheduler
-  vTaskStartScheduler();
-
-  //if the control comes here , then launch of the scheduler has failed due to insufficient memory in heap
-
   /* USER CODE END 2 */
+
+  /* Initialize leds */
+  BSP_LED_Init(LED2);
+
+  /* Initialize USER push-button, will be used to trigger an interrupt each time it's pressed.*/
+  BSP_PB_Init(BUTTON_USER, BUTTON_MODE_EXTI);
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -189,15 +174,6 @@ static void MX_GPIO_Init(void)
   __HAL_RCC_GPIOA_CLK_ENABLE();
   __HAL_RCC_GPIOB_CLK_ENABLE();
 
-  /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, GPIO_PIN_RESET);
-
-  /*Configure GPIO pin : B1_Pin */
-  GPIO_InitStruct.Pin = B1_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_IT_FALLING;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  HAL_GPIO_Init(B1_GPIO_Port, &GPIO_InitStruct);
-
   /*Configure GPIO pins : USART_TX_Pin USART_RX_Pin */
   GPIO_InitStruct.Pin = USART_TX_Pin|USART_RX_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
@@ -206,37 +182,12 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Alternate = GPIO_AF7_USART2;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
-  /*Configure GPIO pin : LD2_Pin */
-  GPIO_InitStruct.Pin = LD2_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(LD2_GPIO_Port, &GPIO_InitStruct);
-
   /* USER CODE BEGIN MX_GPIO_Init_2 */
 
   /* USER CODE END MX_GPIO_Init_2 */
 }
 
 /* USER CODE BEGIN 4 */
-
-static void task1_handler(void* parameters)
-{
-	while(1)
-	{
-		printf("%s\n", (char*)parameters);
-		taskYIELD();//To give chance for other task to run after it's completion
-	}
-}
-
-static void task2_handler(void* parameters)
-{
-	while(1)
-	{
-		printf("%s\n", (char*)parameters);
-		taskYIELD();//To give chance for other task to run after it's completion
-	}
-}
 
 /* USER CODE END 4 */
 
