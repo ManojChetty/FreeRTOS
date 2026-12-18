@@ -1,0 +1,6 @@
+# Build output
+[Dd]ebug/
+[Rr]elease/
+
+# IDE workspace settings
+.metadata/
